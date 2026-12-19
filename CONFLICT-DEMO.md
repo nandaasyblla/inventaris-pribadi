@@ -1,4 +1,4 @@
 # Simulasi Merge Conflict
 
-Judul: InvenTrack Versi Lokal
+Judul: InvenTrack Versi Github
 Status: Pengembangan Lokal
