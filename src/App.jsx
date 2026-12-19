@@ -1,122 +1,125 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import Sidebar from "./components/Sidebar";
+import Header from "./components/Header";
+import SummaryCard from "./components/SummaryCard";
+import RecentItems from "./components/RecentItems";
+import "./App.css";
+
+// Data contoh untuk Dashboard PR 1
+const barang = [
+  {
+    id: "BRG001",
+    nama: "Laptop ASUS",
+    kategori: "Elektronik",
+    jumlah: 1,
+    kondisi: "Baik",
+    lokasi: "Meja Belajar",
+    tanggal: "2026-12-18",
+  },
+  {
+    id: "BRG002",
+    nama: "Buku Pemrograman",
+    kategori: "Buku",
+    jumlah: 5,
+    kondisi: "Baik",
+    lokasi: "Rak Buku",
+    tanggal: "2026-12-17",
+  },
+  {
+    id: "BRG003",
+    nama: "Headset",
+    kategori: "Elektronik",
+    jumlah: 2,
+    kondisi: "Perlu Perbaikan",
+    lokasi: "Laci Meja",
+    tanggal: "2026-12-16",
+  },
+  {
+    id: "BRG004",
+    nama: "Tas Kuliah",
+    kategori: "Aksesoris",
+    jumlah: 1,
+    kondisi: "Rusak",
+    lokasi: "Lemari",
+    tanggal: "2026-12-15",
+  },
+];
 
 function App() {
-  const [count, setCount] = useState(0)
+  const totalJenis = barang.length;
+
+  const totalJumlah = barang.reduce(
+    (total, item) => total + item.jumlah,
+    0
+  );
+
+  const totalBaik = barang.filter(
+    (item) => item.kondisi === "Baik"
+  ).length;
+
+  const totalPerbaikan = barang.filter(
+    (item) => item.kondisi === "Perlu Perbaikan"
+  ).length;
+
+  const barangTerbaru = [...barang]
+    .sort((a, b) => b.tanggal.localeCompare(a.tanggal))
+    .slice(0, 5);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app-layout">
+      <Sidebar />
 
-      <div className="ticks"></div>
+      <main className="main-content" id="dashboard">
+        <Header />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <section className="welcome-section">
+          <div>
+            <h2>Ringkasan Inventaris</h2>
+            <p>Pantau seluruh barang pribadi Anda dalam satu tempat.</p>
+          </div>
+        </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <section className="summary-grid">
+          <SummaryCard
+            title="Total Jenis Barang"
+            value={totalJenis}
+            description="Jenis barang tercatat"
+            icon="📦"
+            color="blue"
+          />
+
+          <SummaryCard
+            title="Total Jumlah Barang"
+            value={totalJumlah}
+            description="Seluruh unit barang"
+            icon="🗃️"
+            color="purple"
+          />
+
+          <SummaryCard
+            title="Kondisi Baik"
+            value={totalBaik}
+            description="Jenis barang dalam kondisi baik"
+            icon="✓"
+            color="green"
+          />
+
+          <SummaryCard
+            title="Perlu Perbaikan"
+            value={totalPerbaikan}
+            description="Barang yang perlu diperbaiki"
+            icon="🔧"
+            color="orange"
+          />
+        </section>
+
+        <RecentItems items={barangTerbaru} />
+
+        <footer className="app-footer">
+          © 2026 InvenTrack. Personal Inventory Management.
+        </footer>
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;
