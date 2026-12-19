@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
+
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 import SummaryCard from "./components/SummaryCard";
 import RecentItems from "./components/RecentItems";
 import ItemForm from "./components/ItemForm";
 import ItemList from "./components/ItemList";
+
 import "./App.css";
 
+// Data awal inventaris
 const dataAwal = [
   {
     id: "BRG001",
@@ -47,23 +50,33 @@ const dataAwal = [
 ];
 
 function App() {
+  // State data barang
   const [barang, setBarang] = useState(() => {
     try {
       const dataTersimpan = localStorage.getItem("inventaris");
-      return dataTersimpan ? JSON.parse(dataTersimpan) : dataAwal;
+
+      return dataTersimpan
+        ? JSON.parse(dataTersimpan)
+        : dataAwal;
     } catch {
       return dataAwal;
     }
   });
 
+  // State halaman dan form
   const [halaman, setHalaman] = useState("dashboard");
   const [barangEdit, setBarangEdit] = useState(null);
   const [tampilkanForm, setTampilkanForm] = useState(false);
 
+  // State pencarian
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Simpan data ke localStorage
   useEffect(() => {
     localStorage.setItem("inventaris", JSON.stringify(barang));
   }, [barang]);
 
+  // Perhitungan ringkasan dashboard
   const totalJenis = barang.length;
 
   const totalJumlah = barang.reduce(
@@ -79,10 +92,17 @@ function App() {
     (item) => item.kondisi === "Perlu Perbaikan"
   ).length;
 
+  // Data barang terbaru
   const barangTerbaru = [...barang]
     .sort((a, b) => b.tanggal.localeCompare(a.tanggal))
     .slice(0, 5);
 
+  // Filter pencarian berdasarkan nama barang
+  const filteredBarang = barang.filter((item) =>
+    item.nama.toLowerCase().includes(searchQuery.toLowerCase().trim())
+  );
+
+  // Fungsi tambah barang
   function tambahBarang(data) {
     const nomorTerbesar = barang.reduce((max, item) => {
       const nomor = Number(item.id.replace("BRG", "")) || 0;
@@ -98,6 +118,7 @@ function App() {
     setTampilkanForm(false);
   }
 
+  // Fungsi ubah barang
   function ubahBarang(data) {
     setBarang((prev) =>
       prev.map((item) =>
@@ -111,26 +132,32 @@ function App() {
     setTampilkanForm(false);
   }
 
+  // Fungsi hapus barang
   function hapusBarang(id) {
     const konfirmasi = window.confirm(
       "Apakah Anda yakin ingin menghapus barang ini?"
     );
 
     if (konfirmasi) {
-      setBarang((prev) => prev.filter((item) => item.id !== id));
+      setBarang((prev) =>
+        prev.filter((item) => item.id !== id)
+      );
     }
   }
 
+  // Membuka form edit
   function mulaiEdit(item) {
     setBarangEdit(item);
     setTampilkanForm(true);
   }
 
+  // Membuka form tambah
   function bukaFormTambah() {
     setBarangEdit(null);
     setTampilkanForm(true);
   }
 
+  // Membatalkan form
   function batalkanForm() {
     setBarangEdit(null);
     setTampilkanForm(false);
@@ -143,9 +170,12 @@ function App() {
       <main className="main-content">
         <Header />
 
+        {/* Navigasi halaman */}
         <nav className="page-navigation">
           <button
-            className={halaman === "dashboard" ? "nav-active" : ""}
+            className={
+              halaman === "dashboard" ? "nav-active" : ""
+            }
             onClick={() => {
               setHalaman("dashboard");
               batalkanForm();
@@ -155,7 +185,9 @@ function App() {
           </button>
 
           <button
-            className={halaman === "barang" ? "nav-active" : ""}
+            className={
+              halaman === "barang" ? "nav-active" : ""
+            }
             onClick={() => {
               setHalaman("barang");
               batalkanForm();
@@ -165,6 +197,7 @@ function App() {
           </button>
         </nav>
 
+        {/* Halaman Dashboard */}
         {halaman === "dashboard" ? (
           <>
             <section className="welcome-section">
@@ -213,11 +246,14 @@ function App() {
             <RecentItems items={barangTerbaru} />
           </>
         ) : (
+          /* Halaman Data Barang */
           <section className="inventory-section">
             <div className="inventory-heading">
               <div>
                 <h2>Data Inventaris Barang</h2>
-                <p>Kelola seluruh barang pribadi Anda.</p>
+                <p>
+                  Kelola seluruh barang pribadi Anda.
+                </p>
               </div>
 
               {!tampilkanForm && (
@@ -230,18 +266,47 @@ function App() {
               )}
             </div>
 
+            {/* Form tambah dan edit */}
             {tampilkanForm ? (
               <ItemForm
                 initialData={barangEdit}
-                onSubmit={barangEdit ? ubahBarang : tambahBarang}
+                onSubmit={
+                  barangEdit ? ubahBarang : tambahBarang
+                }
                 onCancel={batalkanForm}
               />
             ) : (
-              <ItemList
-                items={barang}
-                onEdit={mulaiEdit}
-                onDelete={hapusBarang}
-              />
+              <>
+                {/* Search Bar */}
+                <div className="search-container">
+                  <input
+                    type="text"
+                    className="search-input"
+                    placeholder="Cari nama barang..."
+                    value={searchQuery}
+                    onChange={(e) =>
+                      setSearchQuery(e.target.value)
+                    }
+                  />
+
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      className="btn-cancel"
+                      onClick={() => setSearchQuery("")}
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+
+                {/* Daftar barang */}
+                <ItemList
+                  items={filteredBarang}
+                  onEdit={mulaiEdit}
+                  onDelete={hapusBarang}
+                />
+              </>
             )}
           </section>
         )}
